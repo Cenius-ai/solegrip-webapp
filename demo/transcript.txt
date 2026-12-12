@@ -1,0 +1,161 @@
+SoleGrip demo - working against a throwaway store: /tmp/solegrip-demo.UVGzzR
+
+$ solegrip.py --version
+solegrip 1.0.0
+
+$ solegrip.py jobs list
+no jobs yet - add one with: solegrip.py jobs add --customer "Ana" --shoe "Red Wing 875" --due 2025-06-01
+
+$ solegrip.py jobs add --shoe "Derby" --due 2026-12-15
+error: --customer is required
+[exit 2]
+
+$ solegrip.py jobs add --customer "Ana Ruiz" --shoe "Red Wing 875" --due 2026-12-15
+1
+
+$ solegrip.py jobs add --customer "Ben Okafor" --shoe "Church's Chetwynd" --due 2026-12-20
+2
+
+$ solegrip.py jobs add --customer "Marta Silva" --shoe "Loake Aldwych" --due 2026-12-13
+3
+
+$ solegrip.py jobs add --customer "Yusuf Demir" --shoe "Tricker's Bourton" --due 2026-12-10
+4
+
+$ solegrip.py jobs list
+jobs - 4 open, 0 closed
+ID  CUSTOMER     SHOE               DUE         DAYS  STATUS
+──  ───────────  ─────────────────  ──────────  ────  ──────
+ 1  Ana Ruiz     Red Wing 875       2026-12-15     3  intake
+ 2  Ben Okafor   Church's Chetwynd  2026-12-20     8  intake
+ 3  Marta Silva  Loake Aldwych      2026-12-13     1  intake
+ 4  Yusuf Demir  Tricker's Bourton  2026-12-10    -2  intake
+
+$ solegrip.py jobs status --id 2 --set in-progress
+in-progress
+
+$ solegrip.py jobs status --id 3 --set done
+done
+
+$ solegrip.py jobs status --id 3 --set picked-up
+picked-up
+
+$ solegrip.py jobs status --id 4 --set in-progress
+in-progress
+
+$ solegrip.py jobs status --id 99 --set done
+error: no job with id 99
+[exit 2]
+
+$ solegrip.py jobs status --id 1 --set shipped
+error: status must be one of intake, in-progress, done, picked-up
+[exit 2]
+
+$ solegrip.py jobs list
+jobs - 3 open, 1 closed
+ID  CUSTOMER     SHOE               DUE         DAYS  STATUS
+──  ───────────  ─────────────────  ──────────  ────  ───────────
+ 1  Ana Ruiz     Red Wing 875       2026-12-15     3  intake
+ 2  Ben Okafor   Church's Chetwynd  2026-12-20     8  in-progress
+ 3  Marta Silva  Loake Aldwych      2026-12-13        picked-up
+ 4  Yusuf Demir  Tricker's Bourton  2026-12-10    -2  in-progress
+
+$ solegrip.py sizes list
+no lasts yet - add one with: solegrip.py sizes add --id LAST-A --system UK --size 9 --width E
+
+$ solegrip.py sizes add --id LAST-A --system UK --size 9 --width E
+LAST-A
+
+$ solegrip.py sizes add --id LAST-B --system US --size 10.5 --width D
+LAST-B
+
+$ solegrip.py sizes add --id LAST-C --system EU --size 42 --width F
+LAST-C
+
+$ solegrip.py sizes add --id LAST-A --system UK --size 9.5 --width E
+error: last LAST-A already exists - use --update to change it
+[exit 2]
+
+$ solegrip.py sizes add --id LAST-B --system US --size 11 --width D --update
+LAST-B
+
+$ solegrip.py sizes add --id NOPE --system UK --size 9 --width E --update
+error: no last with id NOPE
+[exit 2]
+
+$ solegrip.py sizes list
+lasts - 3 lasts on the rack
+ID      SYSTEM  SIZE  WIDTH  UPDATED
+──────  ──────  ────  ─────  ──────────
+LAST-A  UK         9  E      2026-12-12
+LAST-B  US        11  D      2026-12-12
+LAST-C  EU        42  F      2026-12-12
+
+$ solegrip.py gauges list
+no readings yet - log one with: solegrip.py gauges log --hide H7 --thick 1.4
+
+$ solegrip.py gauges log --hide H7 --thick 1.4
+1
+
+$ solegrip.py gauges log --hide H8 --thick 2.0 --date 2026-12-12
+2
+
+$ solegrip.py gauges log --hide H9 --thick 0.8
+3
+
+$ solegrip.py gauges log --hide H7 --thick 12.5
+error: --thick must be between 0.1 and 10.0 mm
+[exit 2]
+
+$ solegrip.py gauges list
+gauges - 3 readings logged
+ID  HIDE  THICKNESS  DATE
+──  ────  ─────────  ──────────
+ 1  H7       1.4 mm  2026-12-12
+ 2  H8       2.0 mm  2026-12-12
+ 3  H9       0.8 mm  2026-12-12
+
+$ solegrip.py gauges delete --id 2
+deleted reading 2
+
+$ solegrip.py gauges list
+gauges - 2 readings logged
+ID  HIDE  THICKNESS  DATE
+──  ────  ─────────  ──────────
+ 1  H7       1.4 mm  2026-12-12
+ 3  H9       0.8 mm  2026-12-12
+
+$ solegrip.py lock status
+lock: not set - writes are open; set one with: solegrip.py lock set --passcode ****
+
+$ solegrip.py lock set --passcode 4321
+lock: set - since 2026-12-12 23:55
+
+$ solegrip.py lock status
+lock: set - since 2026-12-12 23:55
+
+$ solegrip.py jobs add --customer "Nadia Haddad" --shoe "Grenson Fred" --due 2026-12-15
+error: passcode required
+[exit 2]
+
+$ solegrip.py jobs add --customer "Nadia Haddad" --shoe "Grenson Fred" --due 2026-12-15 --passcode 0000
+error: passcode does not match
+[exit 2]
+
+$ SOLEGRIP_PASSCODE=4321 solegrip.py jobs add --customer "Nadia Haddad" --shoe "Grenson Fred" --due 2026-12-15
+5
+
+$ solegrip.py jobs list
+jobs - 4 open, 1 closed
+ID  CUSTOMER      SHOE               DUE         DAYS  STATUS
+──  ────────────  ─────────────────  ──────────  ────  ───────────
+ 1  Ana Ruiz      Red Wing 875       2026-12-15     3  intake
+ 2  Ben Okafor    Church's Chetwynd  2026-12-20     8  in-progress
+ 3  Marta Silva   Loake Aldwych      2026-12-13        picked-up
+ 4  Yusuf Demir   Tricker's Bourton  2026-12-10    -2  in-progress
+ 5  Nadia Haddad  Grenson Fred       2026-12-15     3  intake
+
+$ solegrip.py lock status
+lock: set - since 2026-12-12 23:55
+
+Demo finished - requests that failed on purpose exited 2 and wrote nothing.
